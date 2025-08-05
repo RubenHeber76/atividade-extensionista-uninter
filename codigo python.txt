@@ -1,0 +1,126 @@
+# Projeto Atividade Extensionista
+#Atividade Extensionista Uninter ADS Ruben 
+#Ap para Cadastro e controle de enterada e saída.
+
+#from datetime import a fim de capturar a data e hora atual, calculos e diferença de tempo.
+from datetime import datetime
+
+#Class responsável coleta os dados do responsável pela criança.
+class Responsavel:
+    def __init__(self, nome, telefone, cpf):
+        self.nome = nome
+        self.telefone = telefone
+        self.cpf = cpf
+
+#Class Criança para coleta dados da criança e associa esses dados ao responsável.
+class Crianca:
+    def __init__(self, nome, idade, endereco, cpf, responsavel):
+        self.nome = nome
+        self.idade = idade
+        self.endereco = endereco
+        self.cpf = cpf
+        self.responsavel = responsavel
+        self.historico = []
+
+#Registra data e horario de entrada da criança, nome do responsável que trouxe a criança.
+    def registrar_entrada(self, nome_responsavel):
+        horario = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self.historico.append({
+            "entrada": horario,
+            "responsavel_entrada": nome_responsavel,
+            "saida": None,
+            "responsavel_saida": None
+        })
+        print(f"\nEntrada registrada: {self.nome} às {horario} por {nome_responsavel}.")
+
+#Registra data e horario que a criança saiu e o nome do responsável que levou a mesma.
+    def registrar_saida(self, nome_responsavel):
+        for registro in reversed(self.historico):
+            if registro["saida"] is None:
+                horario = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                registro["saida"] = horario
+                registro["responsavel_saida"] = nome_responsavel
+                print(f"\nSaída registrada: {self.nome} às {horario} por {nome_responsavel}.")
+                return
+        print("Erro: Nenhuma entrada pendente para registrar saída.")
+
+#Mostra o histórico de entrada e saída assim com as datas.
+    def mostrar_historico(self):
+        print(f"\nHistórico de {self.nome}:")
+        for i, reg in enumerate(self.historico, 1):
+            print(f"\nRegistro {i}:")
+            print(f"  Entrada: {reg['entrada']} - Responsável: {reg['responsavel_entrada']}")
+            print(f"  Saída: {reg['saida']} - Responsável: {reg['responsavel_saida']}")
+
+#Faz a busca por uma criança específica dentro da lista.
+def encontrar_crianca(lista_criancas, nome):
+    for crianca in lista_criancas:
+        if crianca.nome.lower() == nome.lower():
+            return crianca
+    return None
+
+
+if __name__ == "__main__":
+    lista_criancas = []
+
+    while True:
+        print("\n1 - Cadastrar Criança")
+        print("2 - Registrar Entrada")
+        print("3 - Registrar Saída")
+        print("4 - Mostrar Histórico")
+        print("5 - Listar Todas as Crianças")
+        print("6 - Sair")
+        opcao = input("Escolha uma opção: ")
+
+        if opcao == "1":
+            if len(lista_criancas) >= 2000:
+                print("Limite máximo de 2000 crianças atingido.")
+                continue
+            nome_crianca = input("Nome da criança: ")
+            idade_crianca = input("Idade da criança: ")
+            endereco_crianca = input("Endereço da criança: ")
+            cpf_crianca = input("CPF da criança : ")
+
+            nome_resp = input("Nome do responsável: ")
+            telefone_resp = input("Telefone do responsável: ")
+            cpf_resp = input("CPF do responsável (CPF): ")
+
+            responsavel = Responsavel(nome_resp, telefone_resp, cpf_resp)
+            nova_crianca = Crianca(nome_crianca, idade_crianca, endereco_crianca, cpf_crianca, responsavel)
+            lista_criancas.append(nova_crianca)
+            print(f"\nCriança {nome_crianca} cadastrada com sucesso!")
+
+        elif opcao == "2":
+            nome_crianca = input("Nome da criança para registrar entrada: ")
+            crianca = encontrar_crianca(lista_criancas, nome_crianca)
+            if crianca:
+                nome_responsavel = input("Nome do responsável que deixou a criança: ")
+                crianca.registrar_entrada(nome_responsavel)
+            else:
+                print("Criança não encontrada.")
+
+        elif opcao == "3":
+            nome_crianca = input("Nome da criança para registrar saída: ")
+            crianca = encontrar_crianca(lista_criancas, nome_crianca)
+            if crianca:
+                nome_responsavel = input("Nome do responsável que retirou a criança: ")
+                crianca.registrar_saida(nome_responsavel)
+            else:
+                print("Criança não encontrada.")
+
+        elif opcao == "4":
+            nome_crianca = input("Nome da criança para mostrar histórico: ")
+            crianca = encontrar_crianca(lista_criancas, nome_crianca)
+            if crianca:
+                crianca.mostrar_historico()
+            else:
+                print("Criança não encontrada.")
+
+        elif opcao == "5":
+            print("\nLista de crianças cadastradas:")
+            for c in lista_criancas:
+                print(f"- {c.nome} (Documento: {c.cpf})")
+        elif opcao == "6":
+            break
+        else:
+            print("Opção inválida. Tente novamente.")
